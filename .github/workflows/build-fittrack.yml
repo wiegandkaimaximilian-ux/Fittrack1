@@ -8,8 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
 
     steps:
       - name: Checkout
@@ -30,6 +28,39 @@ jobs:
         run: |
           mkdir buildsrc
           unzip -q FitTrack_Android_MVP_v0.2.1_build-ready.zip -d buildsrc
+
+      - name: Fix Kotlin configuration
+        working-directory: buildsrc/FitTrack
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/build.gradle.kts")
+          text = p.read_text()
+
+          text = text.replace(
+              "import java.util.Properties\n",
+              "import java.util.Properties\nimport org.jetbrains.kotlin.gradle.dsl.JvmTarget\n"
+          )
+
+          text = text.replace(
+          '''    kotlinOptions {
+                  jvmTarget = "17"
+              }
+          ''',
+          ""
+          )
+
+          text += '''
+          kotlin {
+              compilerOptions {
+                  jvmTarget.set(JvmTarget.JVM_17)
+              }
+          }
+          '''
+
+          p.write_text(text)
+          PY
 
       - name: Configure Android
         working-directory: buildsrc/FitTrack

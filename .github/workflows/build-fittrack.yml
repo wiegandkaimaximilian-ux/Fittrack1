@@ -29,7 +29,7 @@ jobs:
           mkdir buildsrc
           unzip -q FitTrack_Android_MVP_v0.2.1_build-ready.zip -d buildsrc
 
-      - name: Fix Kotlin configuration
+      - name: Fix Android project
         working-directory: buildsrc/FitTrack
         run: |
           python3 - <<'PY'
@@ -38,6 +38,7 @@ jobs:
           p = Path("app/build.gradle.kts")
           text = p.read_text()
 
+          # Kotlin JVM 17 fix
           text = text.replace(
               "import java.util.Properties\n",
               "import java.util.Properties\nimport org.jetbrains.kotlin.gradle.dsl.JvmTarget\n"
@@ -58,6 +59,22 @@ jobs:
               }
           }
           '''
+
+          # Use Android-36-compatible library versions
+          text = text.replace(
+              'androidx.compose:compose-bom:2026.08.00',
+              'androidx.compose:compose-bom:2025.08.00'
+          )
+
+          text = text.replace(
+              'com.google.maps.android:maps-compose:8.4.0',
+              'com.google.maps.android:maps-compose:6.4.1'
+          )
+
+          text = text.replace(
+              'androidx.health.connect:connect-client:1.2.0-alpha05',
+              'androidx.health.connect:connect-client:1.1.0'
+          )
 
           p.write_text(text)
           PY
